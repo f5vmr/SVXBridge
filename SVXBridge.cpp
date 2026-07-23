@@ -18,7 +18,7 @@
  */
 
 #include "SVXBridge.h"
-#include <assert.h>
+#include <cassert>
 
 const unsigned int SAMPLES_PER_SLOT = 720LL;
 const unsigned int RESAMPLER_FILTER_DELAY = 24U; // ntaps = 2 * delay + 1
@@ -198,6 +198,8 @@ m_txGain(txGain),
 m_modemSquelch(modemSquelch),
 m_netTimeout(NET_TIMEOUT_FRAMES)
 {
+  assert(m_decim > 0U);
+  assert(m_interp > 0U);
   m_inputBuffer.reserve(SAMPLES_PER_SLOT * 2U);
   m_upsampler = rresamp_rrrf_create_kaiser(interp, decim, RESAMPLER_FILTER_DELAY, 0.16f, 60.0f);
   m_downsampler = rresamp_rrrf_create_kaiser(decim, interp, RESAMPLER_FILTER_DELAY, 0.16f, 60.0f);
@@ -442,6 +444,8 @@ void SVXBridge::close()
 
 void SVXBridge::upsample(float* in_samples, unsigned int num_samples, float* out_samples)
 {
+  assert(in_samples != nullptr);
+  assert(out_samples != nullptr);
   unsigned int p_in = num_samples / m_decim;
   float* in_buf = new float[m_decim];
   float* out_buf = new float[m_interp];
@@ -457,6 +461,8 @@ void SVXBridge::upsample(float* in_samples, unsigned int num_samples, float* out
 
 void SVXBridge::downsample(float* in_samples, unsigned int num_samples, float* out_samples)
 {
+  assert(in_samples != nullptr);
+  assert(out_samples != nullptr);
   // interpolation and decimation are reversed when downsampling
   unsigned int p_in = num_samples / m_interp;
   float* in_buf = new float[m_interp];
