@@ -2,7 +2,9 @@ SVXBridge
 ====
 
 
-The SVXBridge program can be used to bridge SVXLink and MMDVM-Multi directly. SVXLink must be configured with a card sample rate of 48000 and the [Rx1] and [Tx1] must use UDP as audio device.
+The SVXBridge program can be used to bridge **SVXLink** and **MMDVM-Multi** directly. SVXLink must be configured with a card sample rate of 48000 and the [Rx1] and [Tx1] must use UDP as audio device.
+
+Multiple SVXBridge processes can be used to transmit and receive more than one FM channels at the same time. To use this multiple channel functionality, change the MMDVM-Multi remote and local port for each channel, change the SVXLink ports for each RF channel, start multiple **svxlink** programs in parallel and then start multiple SVXBridge channels. With the default config values, SVXBridge will link channel 5 of MMDVM-Multi with one SVXLink program instance.
 
 
 
@@ -15,7 +17,7 @@ Requirements
 Installing build dependencies on Debian Trixie: 
 
 ```
-$ sudo apt-get install cmake libliquid-dev libliquid1
+$ sudo apt-get install build-essential cmake libliquid-dev libliquid1
 ```
 
 
@@ -25,7 +27,7 @@ Building the software
 ```
 $ git clone https://codeberg.org/qradiolink/SVXBridge
 $ cd SVXBridge/
-$ git checkout main
+$ git checkout master
 $ mkdir -p build
 $ cd build/
 $ cmake ..
@@ -92,3 +94,6 @@ License
 ====
 
 This software is licenced under the GPL v2 and is primarily intended for amateur and educational use.
+The program uses code from the MMDVM project
+Copyright (C) 2015-2023,2025,2026 by Jonathan Naylor G4KLX
+Copyright (C) 2026 by Adrian Musceac YO8RZZ
