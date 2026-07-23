@@ -40,7 +40,9 @@ Running
 
 
 Adjust RxGain between 500 and 2000 and TxGain between 1 and 20 in SVXBridge.ini for normal audio levels; these values also depend on the SymbolDeviation setting in MMDVM-Multi
+
 Select which channel of MMDVM-Multi is used by setting ModemPort to the corresponding value
+
 Adjust SVX ports as needed
 
 
@@ -94,6 +96,9 @@ License
 ====
 
 This software is licenced under the GPL v2 and is primarily intended for amateur and educational use.
+
 The program uses code from the MMDVM project
+
 Copyright (C) 2015-2023,2025,2026 by Jonathan Naylor G4KLX
+
 Copyright (C) 2026 by Adrian Musceac YO8RZZ
