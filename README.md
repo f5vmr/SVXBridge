@@ -2,9 +2,11 @@ SVXBridge
 ====
 
 
-The SVXBridge program can be used to bridge **SVXLink** and **MMDVM-Multi** directly. SVXLink must be configured with a card sample rate of 48000 and the [Rx1] and [Tx1] must use UDP as audio device.
+The SVXBridge program can be used to bridge **SVXLink** and **MMDVM-Multi** directly, so that one FM repeater channel controlled by SVXlink can be transmitted and received in parallel with DMR, YSF, D-Star etc. using a single I/Q radio. 
 
-Multiple SVXBridge processes can be used to transmit and receive more than one FM channels at the same time. To use this multiple channel functionality, change the MMDVM-Multi remote and local port for each channel, change the SVXLink ports for each RF channel, start multiple **svxlink** programs in parallel and then start multiple SVXBridge channels. With the default config values, SVXBridge will link channel 5 of MMDVM-Multi with one SVXLink program instance.
+SVXLink must be configured with a card sample rate of 48000 and the [Rx1] and [Tx1] config sections must use UDP as audio device.
+
+Multiple SVXBridge processes can be used to transmit and receive more than one SVXlink FM channels at the same time. To use this multiple channel functionality, change the MMDVM-Multi remote and local port to map for each channel, change the SVXLink UDP audio ports for each RF channel, start multiple **svxlink** programs in parallel and then start multiple SVXBridge program instances for each channel. With the default config values, SVXBridge will link channel 5 of MMDVM-Multi with one SVXLink program instance.
 
 
 
@@ -97,8 +99,4 @@ License
 
 This software is licenced under the GPL v2 and is primarily intended for amateur and educational use.
 
-The program uses code from the MMDVM project
-
-Copyright (C) 2015-2023,2025,2026 by Jonathan Naylor G4KLX
-
-Copyright (C) 2026 by Adrian Musceac YO8RZZ
+The program uses code from the MMDVM project, copyright by Jonathan Naylor G4KLX and others.
