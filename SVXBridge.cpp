@@ -345,6 +345,9 @@ void SVXBridge::processModem()
   {
     if(m_rx)
     {
+      int16_t svx_samples[SAMPLES_PER_SLOT * 2U];
+      ::memset(svx_samples, 0U, SAMPLES_PER_SLOT * 2U * sizeof(int16_t));
+      writeSVX((unsigned char*)&svx_samples, SAMPLES_PER_SLOT * 2U * sizeof(int16_t));
       ::fprintf(stdout, "Squelch closed: %d dbFS\n", -rssi);
       m_rx = false;
     }
