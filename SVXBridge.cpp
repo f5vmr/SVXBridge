@@ -196,7 +196,8 @@ m_interp(interp),
 m_rxGain(rxGain),
 m_txGain(txGain),
 m_modemSquelch(modemSquelch),
-m_netTimeout(NET_TIMEOUT_FRAMES)
+m_netTimeout(NET_TIMEOUT_FRAMES),
+m_frameCounter(0U)
 {
   assert(m_decim > 0U);
   assert(m_interp > 0U);
@@ -305,6 +306,7 @@ void SVXBridge::processModem()
   ::memcpy(&data_size, recv_message, sizeof(uint32_t));
   uint32_t rssi = 0;
   ::memcpy(&rssi, recv_message + sizeof(uint32_t), sizeof(uint32_t));
+  m_frameCounter++;
   if(data_size != SAMPLES_PER_SLOT)
   {
     ::fprintf(stderr, "Received malformed packet size from MMDVM-Multi: %u\n", data_size);
@@ -312,10 +314,11 @@ void SVXBridge::processModem()
   }
   else if(rssi < m_modemSquelch)
   {
-    if(!m_rx)
+    if(m_frameCounter >= 30U)
     {
-      ::fprintf(stdout, "Squelch open: %d dbFS\n", -rssi);
-      m_rx = true;
+      ::fprintf(stdout, "\rSquelch open: %d dbFS       ", -rssi);
+      ::fflush(stdout);
+      m_frameCounter = 0U;
     }
     int16_t modem_samples[SAMPLES_PER_SLOT];
     ::memset(modem_samples, 0U, SAMPLES_PER_SLOT * sizeof(int16_t));
@@ -343,13 +346,14 @@ void SVXBridge::processModem()
   }
   else if(rssi >= m_modemSquelch)
   {
-    if(m_rx)
+    if(m_frameCounter >= 30U)
     {
       int16_t svx_samples[SAMPLES_PER_SLOT * 2U];
       ::memset(svx_samples, 0U, SAMPLES_PER_SLOT * 2U * sizeof(int16_t));
       writeSVX((unsigned char*)&svx_samples, SAMPLES_PER_SLOT * 2U * sizeof(int16_t));
-      ::fprintf(stdout, "Squelch closed: %d dbFS\n", -rssi);
-      m_rx = false;
+      ::fprintf(stdout, "\rSquelch closed: %d dbFS       ", -rssi);
+      ::fflush(stdout);
+      m_frameCounter = 0U;
     }
   }
 }
