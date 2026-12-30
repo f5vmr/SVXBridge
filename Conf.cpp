@@ -42,13 +42,16 @@ m_networkModemPort(48100U),
 m_networkLocalAddress("127.0.0.1"),
 m_networkLocalPort(48200U),
 m_networkTrace(false),
+m_fmNetwork(false),
 m_svxBridgeSVXAddress("127.0.0.1"),
 m_svxBridgeSVXPort(4937U),
 m_svxBridgeLocalSVXAddress("127.0.0.1"),
 m_svxBridgeLocalSVXPort(4938U),
 m_svxBridgeRxGain(1000),
 m_svxBridgeTxGain(10),
-m_svxBridgeSquelch(-100)
+m_svxBridgeSquelch(-100),
+m_sqlPTY("/dev/shm/mmdvm_sql"),
+m_pttPTY("/dev/shm/mmdvm_ptt")
 {
 }
 
@@ -76,8 +79,14 @@ bool CConf::read()
 				section = SECTION::GENERAL;
 			else if (::strncmp(buffer, "[Log]", 5U) == 0)
 				section = SECTION::LOG;
-			else if (::strncmp(buffer, "[MMDVM-Multi]", 7U) == 0)
-				section = SECTION::MMDVM;
+			else if (::strncmp(buffer, "[MMDVM-Multi]", 13U) == 0) {
+			    section = SECTION::MMDVM;
+			    m_fmNetwork = false;
+			}
+			else if (::strncmp(buffer, "[MMDVM-Host]", 12U) == 0) {
+			    section = SECTION::MMDVM;
+			    m_fmNetwork = true;
+			}
 			else if (::strncmp(buffer, "[SVXLink]", 9U) == 0)
 				section = SECTION::SVXLink;
 			else
@@ -143,6 +152,10 @@ bool CConf::read()
 				m_svxBridgeTxGain = (unsigned int)::atoi(value);
 			else if (::strcmp(key, "Squelch") == 0)
 				m_svxBridgeSquelch = ::atoi(value);
+			else if (::strcmp(key, "SQLPTY") == 0)
+				m_sqlPTY = value;
+			else if (::strcmp(key, "PTTPTY") == 0)
+				m_pttPTY = value;
 			else if (::strcmp(key, "Trace") == 0)
 				m_networkTrace = ::atoi(value) == 1;
 		}
@@ -218,3 +231,17 @@ int CConf::getBridgeSquelch() const
   return m_svxBridgeSquelch;
 }
 
+bool CConf::getFMNetwork() const
+{
+    return m_fmNetwork;
+}
+
+std::string CConf::getSQLPTY() const
+{
+    return m_sqlPTY;
+}
+
+std::string CConf::getPTTPTY() const
+{
+    return m_pttPTY;
+}

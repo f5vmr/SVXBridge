@@ -18,6 +18,7 @@
  */
 
 #include "SVXBridge.h"
+#include "FMBridge.h"
 #include <cassert>
 
 const unsigned int SAMPLES_PER_SLOT = 720LL;
@@ -125,7 +126,35 @@ int main(int argc, char** argv)
       }
     }
   }
-  
+  if (conf.getFMNetwork()) {
+
+    FMBridge bridge(conf);
+
+    if (!bridge.open()) {
+        std::fprintf(stderr,
+            "FMBridge: Unable to open network connections\n");
+        return 1;
+    }
+
+    std::signal(SIGINT, signal_handler);
+    std::signal(SIGTERM, signal_handler);
+    std::signal(SIGHUP, signal_handler);
+
+    std::fprintf(stdout,
+        "SVXBridge running in MMDVM-Host FM mode\n");
+
+    running = true;
+
+    while (running) {
+        bridge.runBridge();
+        std::this_thread::sleep_for(
+            std::chrono::milliseconds(5));
+    }
+
+    bridge.close();
+
+    return 0;
+}
   std::string modemAddress = conf.getNetworkModemAddress();
   unsigned int modemPort = conf.getNetworkModemPort();
   std::string localModemAddress = conf.getNetworkLocalAddress();

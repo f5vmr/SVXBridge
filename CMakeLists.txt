@@ -5,7 +5,7 @@ project(SVXBridge LANGUAGES CXX)
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
-add_executable(SVXBridge SVXBridge.cpp Conf.cpp UDPSocket.cpp)
+add_executable(SVXBridge SVXBridge.cpp FMBridge.cpp Conf.cpp UDPSocket.cpp)
 
 target_link_libraries(SVXBridge stdc++ liquid)
 target_compile_options(SVXBridge PRIVATE -Wall -Wextra -Wpedantic)

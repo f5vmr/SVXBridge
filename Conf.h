@@ -37,6 +37,7 @@ public:
 	unsigned int getLogDisplayLevel() const;
 
 	// The MMDVM section
+	bool         getFMNetwork() const;
 	std::string  getNetworkModemAddress() const;
 	unsigned short getNetworkModemPort() const;
 	std::string  getNetworkLocalAddress() const;
@@ -44,6 +45,8 @@ public:
 	bool         getNetworkTrace() const;
 
 	// The SVXLink section
+	std::string  getSQLPTY() const;
+	std::string  getPTTPTY() const;
 	std::string  getSVXAddress() const;
 	unsigned short getSVXPort() const;
 	std::string  getSVXLocalAddress() const;
@@ -66,7 +69,7 @@ private:
 	std::string  m_networkLocalAddress;
 	unsigned short m_networkLocalPort;
 	bool         m_networkTrace;
-
+	bool         m_fmNetwork;
 	std::string  m_svxBridgeSVXAddress;
 	unsigned short m_svxBridgeSVXPort;
 	std::string  m_svxBridgeLocalSVXAddress;
@@ -76,6 +79,8 @@ private:
 	unsigned int m_svxBridgeTxGain;
 
 	int m_svxBridgeSquelch;
+	std::string  m_sqlPTY;
+	std::string  m_pttPTY;
 };
 
 #endif
