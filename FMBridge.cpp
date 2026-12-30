@@ -7,7 +7,7 @@
 #include "FMBridge.h"
 #include "Conf.h"
 #include "UDPSocket.h"
-
+#include <cerrno>
 #include <liquid/liquid.h>
 #include <algorithm>
 #include <array>
@@ -41,6 +41,8 @@ struct FMBridge::Impl
         svxAddress(conf.getSVXAddress()),
         svxPort(conf.getSVXPort()),
         sqlPath(conf.getSQLPTY()),
+        pttPath(conf.getPTTPTY()),
+
         rxGain(float(conf.getBridgeRxGain()) / 100.0f)
     {
     }
@@ -53,6 +55,7 @@ struct FMBridge::Impl
     std::string svxAddress;
     unsigned short svxPort;
     std::string sqlPath;
+    std::string pttPath;
 
     sockaddr_storage modemAddr{};
     sockaddr_storage svxAddr{};
@@ -69,10 +72,12 @@ struct FMBridge::Impl
 
     int sqlFd = -1;
     int sqlSent = -1;
-
+    int pttFd = -1;
+    bool pttRequested = false;
     Clock::time_point lastPing{};
     Clock::time_point lastRx{};
     Clock::time_point nextPtyOpen{};
+    Clock::time_point nextPttOpen{};
     Clock::time_point sqlCloseAt =
         Clock::time_point::max();
 
@@ -88,7 +93,90 @@ struct FMBridge::Impl
 
         sqlSent = -1;
     }
+    void closePTT()
+    {
+        if (pttFd >= 0) {
+            ::close(pttFd);
+            pttFd = -1;
+        }
 
+        pttRequested = false;
+    }
+
+    void updatePTT()
+    {
+        auto now = Clock::now();
+
+        if (pttFd < 0) {
+            if (now < nextPttOpen)
+                return;
+
+            nextPttOpen = now + 1s;
+
+            pttFd = ::open(pttPath.c_str(),
+                           O_RDWR | O_NOCTTY | O_NONBLOCK);
+
+            if (pttFd < 0)
+                return;
+
+            struct termios tio{};
+
+            if (::tcgetattr(pttFd, &tio) != 0) {
+                closePTT();
+                return;
+            }
+
+            ::cfmakeraw(&tio);
+
+            if (::tcsetattr(pttFd, TCSANOW, &tio) != 0) {
+                closePTT();
+                return;
+            }
+
+            std::printf("FMBridge: PTT PTY connected\n");
+        }
+
+        char commands[64];
+
+        ssize_t count = ::read(
+            pttFd, commands, sizeof(commands));
+
+        if (count < 0) {
+            if (errno != EAGAIN &&
+                errno != EWOULDBLOCK &&
+                errno != EINTR)
+                closePTT();
+
+            return;
+        }
+
+        if (count == 0) {
+            closePTT();
+            return;
+        }
+
+        for (ssize_t i = 0; i < count; ++i) {
+            switch (commands[i]) {
+
+            case 'T':
+                if (!pttRequested) {
+                    pttRequested = true;
+                    std::printf("FMBridge: PTT ON\n");
+                }
+                break;
+
+            case 'R':
+                if (pttRequested) {
+                    pttRequested = false;
+                    std::printf("FMBridge: PTT OFF\n");
+                }
+                break;
+
+            default:
+                break;
+            }
+        }
+    }
     void updateSQL()
     {
         auto now = Clock::now();
@@ -350,6 +438,7 @@ void FMBridge::runBridge()
     if (!p.opened)
         return;
 
+    p.updatePTT();
     p.processModem();
     p.processTimers();
 
@@ -377,6 +466,7 @@ void FMBridge::close()
     }
 
     p.closeSQL();
+    p.closePTT();
     p.modemSocket.close();
     p.svxSocket.close();
 
